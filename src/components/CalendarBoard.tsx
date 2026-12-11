@@ -10,9 +10,11 @@ import {
   resolveCategoryMeta,
 } from "@/lib/workout-types";
 import {
+  WEEKDAY_LABELS_KO,
   getTodayKey,
-  buildDateKey,
   getDaysInMonth,
+  getWeekdayLabelKo,
+  buildCalendarMonthGrid,
   isFutureDateKey,
   calculateStreaks,
   getMonthCompletedCount,
@@ -396,6 +398,17 @@ export default function CalendarBoard({
     [viewYear, viewMonth0]
   );
 
+  const calendarCells = useMemo(
+    () => buildCalendarMonthGrid(viewYear, viewMonth0),
+    [viewYear, viewMonth0]
+  );
+
+  const todayWeekday = useMemo(
+    () =>
+      getWeekdayLabelKo(todayParts.year, todayParts.monthIndex0, todayParts.day),
+    [todayParts]
+  );
+
   const monthCompleted = useMemo(
     () => getMonthCompletedCount(profile.workouts, viewYear, viewMonth0),
     [profile.workouts, viewYear, viewMonth0]
@@ -578,8 +591,7 @@ export default function CalendarBoard({
           <div className="relative z-10">
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-[#EEF6E3]">
-                오늘 · {todayParts.month}월 {todayParts.day}일 (Day{" "}
-                {todayParts.day})
+                오늘 · {todayParts.month}월 {todayParts.day}일 ({todayWeekday})
               </span>
               <span className="text-[11px] font-medium text-white/70">
                 주 {profile.weeklyGoal}회 목표
@@ -615,8 +627,7 @@ export default function CalendarBoard({
         <section className="rounded-[26px] border border-[#C8E0A7] bg-gradient-to-br from-[#F1F8E6] via-[#E8F3D7] to-[#DFEDC9] p-5 shadow-[0_8px_24px_rgba(91,142,29,0.1)]">
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="inline-flex items-center rounded-full bg-[#6FA827]/15 px-2.5 py-0.5 text-xs font-bold text-[#4B7A15]">
-              오늘 · {todayParts.month}월 {todayParts.day}일 (Day{" "}
-              {todayParts.day})
+              오늘 · {todayParts.month}월 {todayParts.day}일 ({todayWeekday})
             </span>
             <button
               type="button"
@@ -663,8 +674,8 @@ export default function CalendarBoard({
         </section>
       )}
 
-      {/* 3. Monthly BetterMe 5-Column Stamp Grid */}
-      <section aria-label="월간 운동 스탬프 보드">
+      {/* 3. Monthly 7-Column Real Calendar Stamp Grid */}
+      <section aria-label="월간 운동 달력">
         {/* Month Switcher Bar */}
         <div className="mb-2.5 flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
@@ -704,96 +715,157 @@ export default function CalendarBoard({
           )}
         </div>
 
-        {/* Cream-White 5-Column Stamp Card */}
-        <div className="rounded-[28px] bg-white p-4 shadow-[0_8px_30px_rgb(44,42,39,0.05)] border border-[#ECE5D8]">
-          <div className="grid grid-cols-5 gap-x-2.5 gap-y-3.5">
-            {Array.from({ length: daysInMonth }, (_, idx) => {
-              const day = idx + 1;
-              const dateKey = buildDateKey(viewYear, viewMonth0, day);
-              const entry = profile.workouts[dateKey];
-              const isFuture = isFutureDateKey(dateKey, todayKey);
-              const isToday = dateKey === todayKey;
+        {/* Cream-White 7-Column Calendar Card */}
+        <div className="rounded-[28px] border border-[#ECE5D8] bg-white px-3 py-4 shadow-[0_8px_30px_rgb(44,42,39,0.05)]">
+          {/* Sun-Sat Weekday Header */}
+          <div className="mb-2.5 grid grid-cols-7 gap-x-1.5 border-b border-[#F1ECE2] pb-2 text-center">
+            {WEEKDAY_LABELS_KO.map((label, idx) => (
+              <span
+                key={label}
+                className={`text-[11px] font-bold tracking-tight ${
+                  idx === 0
+                    ? "text-[#C85A46]"
+                    : idx === 6
+                    ? "text-[#4E74A6]"
+                    : "text-[#8C8479]"
+                }`}
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+
+          {/* 7-Column Calendar Day Cells */}
+          <div className="grid grid-cols-7 gap-x-1.5 gap-y-2.5">
+            {calendarCells.map((cell) => {
+              const entry = profile.workouts[cell.dateKey];
+              const isFuture = isFutureDateKey(cell.dateKey, todayKey);
+              const isToday = cell.dateKey === todayKey;
               const isCompleted = !isFuture && Boolean(entry?.completed);
+
+              if (!cell.isCurrentMonth) {
+                return (
+                  <button
+                    key={cell.dateKey}
+                    type="button"
+                    onClick={() =>
+                      cell.monthOffset < 0
+                        ? handlePrevMonth()
+                        : handleNextMonth()
+                    }
+                    aria-label={`${cell.monthOffset < 0 ? "이전 달" : "다음 달"} ${
+                      cell.monthIndex0 + 1
+                    }월 ${cell.day}일로 이동`}
+                    className="group flex flex-col items-center gap-1 focus:outline-none"
+                  >
+                    <span className="inline-flex h-5 items-center justify-center text-[11px] font-medium leading-none text-[#CFC8BC] transition group-hover:text-[#9A9286]">
+                      {cell.day}
+                    </span>
+                    <div className="flex aspect-square w-full items-center justify-center rounded-[12px] border border-[#F1EBE0]/80 bg-[#FAF7F2]/80 transition group-hover:bg-[#F3EDE2]/90">
+                      {isCompleted && (
+                        <span
+                          className="h-1.5 w-1.5 rounded-full bg-[#6FA827]/45"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+                  </button>
+                );
+              }
+
               const entryMetas = isCompleted ? resolveEntryMetas(entry) : [];
               const hasNote = Boolean(entry?.note && entry.note.trim().length > 0);
+              const weekdayLabel = WEEKDAY_LABELS_KO[cell.weekday] ?? "";
 
               return (
                 <button
-                  key={dateKey}
+                  key={cell.dateKey}
                   type="button"
                   onClick={() =>
-                    handleTilePress(dateKey, day, isFuture, isCompleted)
+                    handleTilePress(cell.dateKey, cell.day, isFuture, isCompleted)
                   }
-                  aria-label={`${viewMonth0 + 1}월 ${day}일 Day ${day} ${
+                  aria-label={`${cell.monthIndex0 + 1}월 ${cell.day}일 (${weekdayLabel}) ${
                     isFuture
                       ? "잠김"
                       : isCompleted
                       ? "운동 완료됨"
                       : "미완료"
                   }`}
-                  className="group flex flex-col items-center gap-1.5 focus:outline-none"
+                  className="group flex flex-col items-center gap-1 focus:outline-none"
                 >
+                  {/* Calendar Day Number */}
+                  <span
+                    className={`inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] leading-none transition ${
+                      isToday
+                        ? "bg-[#6FA827] font-extrabold text-white shadow-sm"
+                        : cell.weekday === 0
+                        ? isFuture
+                          ? "font-semibold text-[#D99F94]"
+                          : "font-bold text-[#C85A46]"
+                        : cell.weekday === 6
+                        ? isFuture
+                          ? "font-semibold text-[#98B0CE]"
+                          : "font-bold text-[#4E74A6]"
+                        : isFuture
+                        ? "font-medium text-[#ACA59B]"
+                        : "font-semibold text-[#4A453E]"
+                    }`}
+                  >
+                    {cell.day}
+                  </span>
+
+                  {/* Workout Stamp Tile */}
                   <div
-                    className={`aspect-square w-full rounded-[18px] relative overflow-hidden flex items-center justify-center transition-transform duration-150 group-active:scale-95 ${
+                    className={`relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[12px] transition-transform duration-150 group-active:scale-95 ${
                       isFuture
                         ? "bg-[#F4F1EC] opacity-75"
                         : isToday && !isCompleted
-                        ? "ring-2 ring-[#6FA827] ring-offset-2 ring-offset-white shadow-sm"
+                        ? "ring-2 ring-[#6FA827] ring-offset-1 ring-offset-white shadow-sm"
                         : isToday && isCompleted
-                        ? "ring-2 ring-[#6FA827]/65 ring-offset-2 ring-offset-white"
+                        ? "ring-2 ring-[#6FA827]/70 ring-offset-1 ring-offset-white"
                         : ""
                     }`}
                   >
                     {/* Warm room-light workout artwork */}
-                    <WorkoutTileScene day={day} muted={isFuture} />
+                    <WorkoutTileScene day={cell.day} muted={isFuture} />
 
                     {/* State A: Completed (past or today) */}
                     {isCompleted && (
                       <>
                         <div className="absolute inset-0 bg-[#352A1F]/15" />
-                        <span className="relative z-10 w-8 h-8 rounded-full bg-[#6FA827] ring-[2.5px] ring-white shadow-md flex items-center justify-center">
+                        <span className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full bg-[#6FA827] shadow-md ring-2 ring-white">
                           <svg
                             viewBox="0 0 20 20"
                             fill="none"
-                            className="h-4 w-4 text-white"
+                            className="h-3.5 w-3.5 text-white"
                             aria-hidden="true"
                           >
                             <path
                               d="M5 10.5L8.4 13.8L15 6.6"
                               stroke="currentColor"
-                              strokeWidth="2.7"
+                              strokeWidth="2.8"
                               strokeLinecap="round"
                               strokeLinejoin="round"
                             />
                           </svg>
                         </span>
 
-                        {(entryMetas.length > 0 || hasNote) && (
-                          <span className="absolute bottom-1 right-1 z-10 inline-flex max-w-[calc(100%-0.5rem)] items-center gap-0.5 rounded-md bg-white/90 px-1 py-0.5 text-[9px] leading-none shadow-sm">
-                            {entryMetas.slice(0, 2).map((meta) => (
-                              <span key={meta.id}>{meta.emoji}</span>
-                            ))}
-                            {entryMetas.length > 2 && (
-                              <span className="text-[8px] font-bold text-[#4B7A15]">
-                                +{entryMetas.length - 2}
-                              </span>
-                            )}
-                            {hasNote && (
-                              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#5B8E1D]" />
-                            )}
+                        {hasNote && (
+                          <span
+                            className="absolute top-1 right-1 z-10 h-1.5 w-1.5 rounded-full bg-[#5B8E1D] ring-1 ring-white"
+                            aria-hidden="true"
+                          />
+                        )}
+
+                        {entryMetas.length > 0 && (
+                          <span className="absolute bottom-0.5 right-0.5 z-10 inline-flex items-center rounded bg-white/90 px-0.5 py-[1px] text-[9px] leading-none shadow-sm">
+                            <span>{entryMetas[0].emoji}</span>
                           </span>
                         )}
                       </>
                     )}
 
-                    {/* State B: Today Uncompleted micro-indicator */}
-                    {!isFuture && !isCompleted && isToday && (
-                      <span className="absolute top-1 left-1/2 -translate-x-1/2 z-10 rounded-full bg-[#6FA827] px-1.5 py-[1px] text-[8px] font-extrabold tracking-wider text-white shadow-sm">
-                        TODAY
-                      </span>
-                    )}
-
-                    {/* State C: Future Date Lock */}
+                    {/* State B: Future Date Lock */}
                     {isFuture && (
                       <>
                         <div className="absolute inset-0 bg-[#F4F1EC]/72" />
@@ -801,13 +873,13 @@ export default function CalendarBoard({
                           <svg
                             viewBox="0 0 28 28"
                             fill="none"
-                            className="h-6 w-6 drop-shadow-sm"
+                            className="h-[18px] w-[18px] drop-shadow-sm"
                             aria-hidden="true"
                           >
                             <path
                               d="M9.5 12V9.5C9.5 7.01472 11.5147 5 14 5C16.4853 5 18.5 7.01472 18.5 9.5V12"
                               stroke="#5E5850"
-                              strokeWidth="2.4"
+                              strokeWidth="2.5"
                               strokeLinecap="round"
                             />
                             <rect
@@ -830,19 +902,6 @@ export default function CalendarBoard({
                       </>
                     )}
                   </div>
-
-                  {/* Day {d} Label */}
-                  <span
-                    className={`text-[11px] font-semibold leading-tight ${
-                      isToday
-                        ? "font-bold text-[#5B8E1D]"
-                        : isFuture
-                        ? "text-[#A39C92]"
-                        : "text-[#4A453E]"
-                    }`}
-                  >
-                    Day {day}
-                  </span>
                 </button>
               );
             })}
@@ -865,6 +924,11 @@ export default function CalendarBoard({
           <div className="divide-y divide-[#F1ECE2]">
             {monthMemoEntries.map((item) => {
               const parts = parseDateKeyParts(item.date);
+              const weekdayLabel = getWeekdayLabelKo(
+                parts.year,
+                parts.monthIndex0,
+                parts.day
+              );
               const cats = resolveEntryMetas(item);
 
               return (
@@ -877,14 +941,11 @@ export default function CalendarBoard({
                   <div className="min-w-0 flex-1">
                     <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
                       <span className="rounded-md bg-[#EEF6E2] px-1.5 py-0.5 text-[11px] font-bold text-[#4E7E16]">
-                        Day {parts.day}
-                      </span>
-                      <span className="text-xs font-semibold text-[#5C554B]">
-                        {parts.month}월 {parts.day}일
+                        {parts.month}월 {parts.day}일 ({weekdayLabel})
                       </span>
                       {cats.length > 0 && (
                         <span className="text-xs font-medium text-[#3F3A34]">
-                          · {cats.map((c) => `${c.emoji} ${c.label}`).join(", ")}
+                          {cats.map((c) => `${c.emoji} ${c.label}`).join(", ")}
                         </span>
                       )}
                       {item.durationMinutes && (
@@ -919,7 +980,10 @@ export default function CalendarBoard({
           {toast.kind === "stamped" ? (
             <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-2xl bg-[#27311E] px-3.5 py-3 text-white shadow-[0_10px_28px_rgba(30,38,22,0.32)]">
               <span className="truncate text-xs font-bold">
-                Day {toast.day} 운동 완료! ✓
+                {(() => {
+                  const p = parseDateKeyParts(toast.dateKey);
+                  return `${p.month}월 ${p.day}일 운동 완료! ✓`;
+                })()}
               </span>
               <div className="flex shrink-0 items-center gap-1.5">
                 <button

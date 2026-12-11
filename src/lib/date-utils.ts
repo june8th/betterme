@@ -15,8 +15,103 @@ export function getTodayKey(now?: Date): string {
   return formatDateKey(now ?? new Date());
 }
 
+export const WEEKDAY_LABELS_KO = ["일", "월", "화", "수", "목", "금", "토"] as const;
+
 export function getDaysInMonth(year: number, monthIndex0: number): number {
   return new Date(year, monthIndex0 + 1, 0).getDate();
+}
+
+export function getFirstDayOfMonth(year: number, monthIndex0: number): number {
+  return new Date(year, monthIndex0, 1).getDay();
+}
+
+export function getWeekdayIndex(
+  year: number,
+  monthIndex0: number,
+  day: number
+): number {
+  return new Date(year, monthIndex0, day).getDay();
+}
+
+export function getWeekdayLabelKo(
+  year: number,
+  monthIndex0: number,
+  day: number
+): string {
+  return WEEKDAY_LABELS_KO[getWeekdayIndex(year, monthIndex0, day)] ?? "";
+}
+
+export interface CalendarGridCell {
+  dateKey: string;
+  year: number;
+  monthIndex0: number;
+  day: number;
+  weekday: number; // 0 (Sun) .. 6 (Sat)
+  isCurrentMonth: boolean;
+  monthOffset: -1 | 0 | 1;
+}
+
+export function buildCalendarMonthGrid(
+  year: number,
+  monthIndex0: number
+): CalendarGridCell[] {
+  const firstWeekday = getFirstDayOfMonth(year, monthIndex0);
+  const daysInMonth = getDaysInMonth(year, monthIndex0);
+
+  const prevYear = monthIndex0 === 0 ? year - 1 : year;
+  const prevMonth0 = monthIndex0 === 0 ? 11 : monthIndex0 - 1;
+  const daysInPrevMonth = getDaysInMonth(prevYear, prevMonth0);
+
+  const nextYear = monthIndex0 === 11 ? year + 1 : year;
+  const nextMonth0 = monthIndex0 === 11 ? 0 : monthIndex0 + 1;
+
+  const cells: CalendarGridCell[] = [];
+
+  // Leading days from the previous month to align day 1 with its weekday column
+  for (let i = firstWeekday - 1; i >= 0; i -= 1) {
+    const day = daysInPrevMonth - i;
+    cells.push({
+      dateKey: buildDateKey(prevYear, prevMonth0, day),
+      year: prevYear,
+      monthIndex0: prevMonth0,
+      day,
+      weekday: cells.length % 7,
+      isCurrentMonth: false,
+      monthOffset: -1,
+    });
+  }
+
+  // Days in the target month
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    cells.push({
+      dateKey: buildDateKey(year, monthIndex0, day),
+      year,
+      monthIndex0,
+      day,
+      weekday: cells.length % 7,
+      isCurrentMonth: true,
+      monthOffset: 0,
+    });
+  }
+
+  // Trailing days from the next month to complete the final week row
+  const remainder = cells.length % 7;
+  if (remainder !== 0) {
+    const trailingCount = 7 - remainder;
+    for (let day = 1; day <= trailingCount; day += 1) {
+      cells.push({
+        dateKey: buildDateKey(nextYear, nextMonth0, day),
+        year: nextYear,
+        monthIndex0: nextMonth0,
+        day,
+        weekday: cells.length % 7,
+        isCurrentMonth: false,
+        monthOffset: 1,
+      });
+    }
+  }
+
+  return cells;
 }
 
 export function isFutureDateKey(dateKey: string, todayKey?: string): boolean {

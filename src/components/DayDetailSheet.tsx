@@ -8,6 +8,7 @@ import {
   getEntryCategoryIds,
   resolveCategoryMeta,
 } from "@/lib/workout-types";
+import { getWeekdayLabelKo } from "@/lib/date-utils";
 
 export interface DayDetailPayload {
   completed: boolean;
@@ -116,7 +117,8 @@ export default function DayDetailSheet({
     return null;
   }
 
-  const { month, day } = parseDateKey(dateKey);
+  const { year, month, day } = parseDateKey(dateKey);
+  const weekdayLabel = getWeekdayLabelKo(year, month - 1, day);
   const isCurrentlyCompleted = Boolean(entry?.completed);
 
   const handleToggleCategory = (categoryId: WorkoutCategory) => {
@@ -195,7 +197,7 @@ export default function DayDetailSheet({
                 id="day-detail-sheet-title"
                 className="text-[20px] font-extrabold tracking-tight text-[#2C2A27]"
               >
-                {month}월 {day}일 (Day {day})
+                {month}월 {day}일 ({weekdayLabel})
               </h2>
               {isToday && (
                 <span className="rounded-full bg-[#6FA827] px-2 py-0.5 text-[11px] font-bold text-white">

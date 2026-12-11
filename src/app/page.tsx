@@ -55,13 +55,21 @@ export default function HomePage() {
         <div className="h-12 rounded-2xl bg-[#EFE9DD]/80 animate-pulse mt-2" />
         <div className="h-28 rounded-[24px] bg-[#EFE9DD]/70 animate-pulse" />
         <div className="h-36 rounded-[26px] bg-[#EFE9DD]/70 animate-pulse" />
-        <div className="flex-1 rounded-[28px] bg-white/70 border border-[#ECE5D8] p-4">
-          <div className="grid grid-cols-5 gap-2.5">
-            {Array.from({ length: 15 }, (_, idx) => (
+        <div className="flex-1 rounded-[28px] bg-white/70 border border-[#ECE5D8] px-3 py-4">
+          <div className="grid grid-cols-7 gap-1.5 pb-2 mb-2.5 border-b border-[#F1ECE2]">
+            {Array.from({ length: 7 }, (_, idx) => (
               <div
                 key={idx}
-                className="aspect-square rounded-[18px] bg-[#EFE9DD]/75 animate-pulse"
+                className="mx-auto h-3 w-4 rounded bg-[#EFE9DD]/80 animate-pulse"
               />
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-x-1.5 gap-y-2.5">
+            {Array.from({ length: 35 }, (_, idx) => (
+              <div key={idx} className="flex flex-col items-center gap-1">
+                <div className="h-3.5 w-4 rounded-full bg-[#EFE9DD]/75 animate-pulse" />
+                <div className="aspect-square w-full rounded-[12px] bg-[#EFE9DD]/75 animate-pulse" />
+              </div>
             ))}
           </div>
         </div>

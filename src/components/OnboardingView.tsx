@@ -12,11 +12,13 @@ export interface OnboardingViewProps {
 }
 
 const PREVIEW_DAYS = [
-  { day: 1, status: "done" as const, bg: "from-[#EDE4D5] to-[#DFD3BF]" },
-  { day: 2, status: "done" as const, bg: "from-[#E9E2D4] to-[#D9CEBA]" },
-  { day: 3, status: "done" as const, bg: "from-[#EFE7DA] to-[#E1D5C3]" },
-  { day: 4, status: "today" as const, bg: "from-[#F2EBE0] to-[#E4DAC9]" },
-  { day: 5, status: "locked" as const, bg: "from-[#F5F2EC] to-[#ECE7DE]" },
+  { day: 1, weekday: "일", status: "done" as const, bg: "from-[#EDE4D5] to-[#DFD3BF]" },
+  { day: 2, weekday: "월", status: "done" as const, bg: "from-[#E9E2D4] to-[#D9CEBA]" },
+  { day: 3, weekday: "화", status: "done" as const, bg: "from-[#EFE7DA] to-[#E1D5C3]" },
+  { day: 4, weekday: "수", status: "today" as const, bg: "from-[#F2EBE0] to-[#E4DAC9]" },
+  { day: 5, weekday: "목", status: "locked" as const, bg: "from-[#F5F2EC] to-[#ECE7DE]" },
+  { day: 6, weekday: "금", status: "locked" as const, bg: "from-[#F5F2EC] to-[#ECE7DE]" },
+  { day: 7, weekday: "토", status: "locked" as const, bg: "from-[#F5F2EC] to-[#ECE7DE]" },
 ];
 
 export default function OnboardingView({
@@ -91,29 +93,60 @@ export default function OnboardingView({
         </p>
 
         {/* Mini BetterMe Stamp Calendar Preview */}
-        <div className="rounded-[26px] bg-white p-4 border border-[#ECE5D8] shadow-[0_8px_28px_rgba(44,42,39,0.05)] mb-6">
+        <div className="rounded-[26px] bg-white px-3.5 py-4 border border-[#ECE5D8] shadow-[0_8px_28px_rgba(44,42,39,0.05)] mb-6">
           <div className="flex items-center justify-between mb-3 px-0.5">
             <span className="text-xs font-semibold text-[#5B554C]">
-              나만의 월간 운동 스탬프 보드
+              나만의 월간 운동 달력
             </span>
             <span className="text-[11px] font-semibold text-[#6CA824] bg-[#6CA824]/10 px-2.5 py-0.5 rounded-full">
               🔥 3일 연속 달성 중
             </span>
           </div>
-          <div className="grid grid-cols-5 gap-2">
-            {PREVIEW_DAYS.map((item) => (
+          <div className="grid grid-cols-7 gap-1.5 border-b border-[#F1ECE2] pb-1.5 mb-2 text-center">
+            {PREVIEW_DAYS.map((item, idx) => (
+              <span
+                key={item.weekday}
+                className={`text-[10px] font-bold ${
+                  idx === 0
+                    ? "text-[#C85A46]"
+                    : idx === 6
+                    ? "text-[#4E74A6]"
+                    : "text-[#8C8479]"
+                }`}
+              >
+                {item.weekday}
+              </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1.5">
+            {PREVIEW_DAYS.map((item, idx) => (
               <div key={item.day} className="flex flex-col items-center gap-1">
-                <div
-                  className={`aspect-square w-full rounded-[15px] bg-gradient-to-br ${item.bg} relative flex items-center justify-center overflow-hidden ${
+                <span
+                  className={`inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] leading-none ${
                     item.status === "today"
-                      ? "ring-2 ring-[#6CA824] ring-offset-2 ring-offset-white"
+                      ? "bg-[#6CA824] font-extrabold text-white"
+                      : idx === 0
+                      ? "font-bold text-[#C85A46]"
+                      : idx === 6
+                      ? "font-semibold text-[#98B0CE]"
+                      : item.status === "locked"
+                      ? "font-medium text-[#ACA59B]"
+                      : "font-semibold text-[#4A453E]"
+                  }`}
+                >
+                  {item.day}
+                </span>
+                <div
+                  className={`aspect-square w-full rounded-[11px] bg-gradient-to-br ${item.bg} relative flex items-center justify-center overflow-hidden ${
+                    item.status === "today"
+                      ? "ring-2 ring-[#6CA824] ring-offset-1 ring-offset-white"
                       : ""
                   } ${item.status === "locked" ? "opacity-75" : ""}`}
                 >
                   {item.status === "done" && (
-                    <span className="w-7 h-7 rounded-full bg-[#6CA824] ring-2 ring-white shadow-sm flex items-center justify-center text-white">
+                    <span className="w-5 h-5 rounded-full bg-[#6CA824] ring-2 ring-white shadow-sm flex items-center justify-center text-white">
                       <svg
-                        className="w-3.5 h-3.5"
+                        className="w-3 h-3"
                         viewBox="0 0 20 20"
                         fill="none"
                         aria-hidden="true"
@@ -121,22 +154,17 @@ export default function OnboardingView({
                         <path
                           d="M5 10.5L8.5 14L15 6.5"
                           stroke="currentColor"
-                          strokeWidth="2.5"
+                          strokeWidth="2.6"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
                       </svg>
                     </span>
                   )}
-                  {item.status === "today" && (
-                    <span className="text-[10px] font-bold tracking-tight text-[#5B8E1D] bg-white/90 px-1.5 py-0.5 rounded-full shadow-sm">
-                      TODAY
-                    </span>
-                  )}
                   {item.status === "locked" && (
-                    <span className="w-6 h-6 rounded-full bg-[#6B665E]/80 text-white flex items-center justify-center">
+                    <span className="w-4 h-4 rounded-full bg-[#6B665E]/80 text-white flex items-center justify-center">
                       <svg
-                        className="w-3 h-3"
+                        className="w-2.5 h-2.5"
                         viewBox="0 0 20 20"
                         fill="currentColor"
                         aria-hidden="true"
@@ -150,15 +178,6 @@ export default function OnboardingView({
                     </span>
                   )}
                 </div>
-                <span
-                  className={`text-[11px] font-semibold ${
-                    item.status === "today"
-                      ? "text-[#5B8E1D]"
-                      : "text-[#6B665E]"
-                  }`}
-                >
-                  Day {item.day}
-                </span>
               </div>
             ))}
           </div>
