@@ -803,7 +803,7 @@ export default function LiveSessionSheet({
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={`/v2/posters/${def.id}.jpg?v=3`}
+                          src={`/v2/posters/${def.id}.jpg?v=4`}
                           alt=""
                           className="h-full w-full object-cover"
                         />
