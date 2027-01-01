@@ -489,7 +489,7 @@ export default function TrainGuideTab({
                   <div className="relative h-[64px] w-[84px] shrink-0 overflow-hidden rounded-2xl border border-[#ECE5D8] bg-[#EFE7DA]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`/v2/posters/${ex.id}.jpg?v=4`}
+                      src={`/v2/posters/${ex.id}.jpg?v=5`}
                       alt={`${ex.nameKo} 동작 미리보기`}
                       loading="lazy"
                       className="h-full w-full object-cover"
