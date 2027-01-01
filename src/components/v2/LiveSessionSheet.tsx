@@ -793,36 +793,54 @@ export default function LiveSessionSheet({
                   className="rounded-[24px] border border-[#ECE5D8] bg-white p-4 shadow-[0_4px_18px_rgba(44,42,39,0.04)]"
                 >
                   {/* Exercise Header */}
-                  <div className="mb-2.5 flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="truncate text-[15px] font-extrabold text-[#2C2A27]">
-                          {def.nameKo}
-                        </h3>
-                        {def.trackingType === "weight_reps" &&
-                          def.rankBenchmarks.perHand && (
-                            <span className="shrink-0 rounded-md bg-[#F4EFE6] px-1.5 py-0.5 text-[9px] font-bold text-[#7D756A]">
-                              한 손 kg
-                            </span>
-                          )}
-                      </div>
-                      <p className="text-[11px] text-[#8C8479]">
-                        {def.primaryMuscles
-                          .map((m) => MUSCLE_META[m].shortKo)
-                          .join(" · ")}{" "}
-                        · 목표 {def.repRange[0]}~{def.repRange[1]}
-                        {def.trackingType === "duration" ? "초" : "회"} · 휴식{" "}
-                        {def.defaultRestSec}초
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="mb-2.5 flex items-start justify-between gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => onOpenExerciseGuide(def)}
-                        className="rounded-full border border-[#D4E6BC] bg-[#F2F9E8] px-2.5 py-1 text-[11px] font-bold text-[#4E7E16] transition active:scale-95"
+                        aria-label={`${def.nameKo} 동작 영상 가이드 보기`}
+                        className="relative h-11 w-14 shrink-0 overflow-hidden rounded-xl border border-[#E6DFD2] bg-[#EFE7DA] transition active:scale-95"
                       >
-                        가이드
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={`/v2/posters/${def.id}.jpg`}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                        <span
+                          className="absolute bottom-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#231F1B]/75 text-[8px] text-white"
+                          aria-hidden="true"
+                        >
+                          ▶
+                        </span>
+                      </button>
+
+                      <div className="min-w-0">
+                        <h3 className="truncate text-[15px] font-extrabold text-[#2C2A27]">
+                          {def.nameKo}
+                        </h3>
+                        <p className="truncate text-[11px] text-[#8C8479]">
+                          {def.primaryMuscles
+                            .map((m) => MUSCLE_META[m].shortKo)
+                            .join("·")}
+                          {def.trackingType === "weight_reps" &&
+                          def.rankBenchmarks.perHand
+                            ? " · 한 손 kg"
+                            : ""}
+                          {" · "}
+                          {def.repRange[0]}~{def.repRange[1]}
+                          {def.trackingType === "duration" ? "초" : "회"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onOpenExerciseGuide(def)}
+                        className="whitespace-nowrap rounded-full border border-[#D4E6BC] bg-[#F2F9E8] px-2.5 py-1 text-[11px] font-bold text-[#4E7E16] transition active:scale-95"
+                      >
+                        ▶ 영상
                       </button>
                       <button
                         type="button"

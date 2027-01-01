@@ -19,7 +19,6 @@ import type {
   WorkoutRoutine,
   WorkoutSessionLog,
 } from "@/lib/v2/training-types";
-import ExercisePoseSvg from "@/components/v2/ExercisePoseSvg";
 import TierBadge from "@/components/v2/TierBadge";
 
 export interface TrainGuideTabProps {
@@ -473,7 +472,7 @@ export default function TrainGuideTab({
           </div>
 
           <p className="px-1 text-[11px] font-semibold text-[#8C8479]">
-            {filteredExercises.length}개 홈트 가이드 · 탭하면 동작 순서, 자세 팁, 자극 부위를 볼 수 있어요
+            {filteredExercises.length}개 실사 비디오 가이드 · 탭하여 동작 영상과 자세 팁 보기
           </p>
 
           {/* Exercise Cards */}
@@ -487,12 +486,20 @@ export default function TrainGuideTab({
                   onClick={() => onOpenExerciseGuide(ex)}
                   className="flex w-full items-center gap-3 rounded-[22px] border border-[#ECE5D8] bg-white p-3 text-left shadow-[0_4px_16px_rgba(44,42,39,0.03)] transition hover:border-[#C8E0A7] active:scale-[0.99]"
                 >
-                  <div className="h-[64px] w-[76px] shrink-0 overflow-hidden rounded-2xl border border-[#ECE5D8] bg-[#EFE7DA]">
-                    <ExercisePoseSvg
-                      pattern={ex.motionPattern}
-                      phase="peak"
-                      hasDumbbell={ex.equipment === "dumbbell"}
+                  <div className="relative h-[64px] w-[84px] shrink-0 overflow-hidden rounded-2xl border border-[#ECE5D8] bg-[#EFE7DA]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/v2/posters/${ex.id}.jpg`}
+                      alt={`${ex.nameKo} 동작 미리보기`}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
                     />
+                    <span
+                      className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#231F1B]/75 text-[9px] text-white shadow-sm"
+                      aria-hidden="true"
+                    >
+                      ▶
+                    </span>
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1 mb-0.5">

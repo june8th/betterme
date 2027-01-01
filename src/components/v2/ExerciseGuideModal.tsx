@@ -32,13 +32,18 @@ export default function ExerciseGuideModal({
   onStartWithExercise,
   actionLabel = "이 종목 바로 기록하기",
 }: ExerciseGuideModalProps) {
-  const [phase, setPhase] = useState<"start" | "peak">("peak");
-  const [autoPlay, setAutoPlay] = useState(true);
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [playbackRate, setPlaybackRate] = useState<0.5 | 1>(1);
+  const [progressPct, setProgressPct] = useState(0);
+  const [videoError, setVideoError] = useState(false);
 
   useEffect(() => {
     if (!exercise) return;
-    setPhase("start");
-    setAutoPlay(true);
+    setIsPlaying(true);
+    setPlaybackRate(1);
+    setProgressPct(0);
+    setVideoError(false);
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -53,14 +58,27 @@ export default function ExerciseGuideModal({
   }, [exercise, onClose]);
 
   useEffect(() => {
-    if (!exercise || !autoPlay) return;
-    const id = setInterval(() => {
-      setPhase((prev) => (prev === "start" ? "peak" : "start"));
-    }, 1500);
-    return () => clearInterval(id);
-  }, [exercise, autoPlay]);
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.playbackRate = playbackRate;
+  }, [playbackRate, exercise]);
 
   if (!exercise) return null;
+
+  const videoSrc = `/v2/videos/${exercise.id}.mp4`;
+  const posterSrc = `/v2/posters/${exercise.id}.jpg`;
+
+  const togglePlay = () => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      void vid.play().catch(() => undefined);
+      setIsPlaying(true);
+    } else {
+      vid.pause();
+      setIsPlaying(false);
+    }
+  };
 
   const equipMeta = EQUIPMENT_META[exercise.equipment];
   const best = getBestExerciseScoreFromSessions(exercise.id, sessions);
@@ -124,60 +142,105 @@ export default function ExerciseGuideModal({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-          {/* Animated Motion Guide Visual */}
+          {/* Real-Person Looping Video Guide */}
           <div className="overflow-hidden rounded-[22px] border border-[#E6DFD2] bg-white shadow-sm">
-            <div className="relative aspect-[5/4] w-full bg-[#EFE7DA]">
-              <ExercisePoseSvg
-                pattern={exercise.motionPattern}
-                phase={phase}
-                hasDumbbell={exercise.equipment === "dumbbell"}
-                className="h-full w-full"
-              />
-              <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-[#2C2A27]/80 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#8BC83F]" />
-                <span>{phase === "start" ? "1. 시작 자세" : "2. 동작 정점"}</span>
-              </div>
-              <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full bg-white/90 p-1 shadow-sm">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAutoPlay(false);
-                    setPhase("start");
-                  }}
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
-                    phase === "start" && !autoPlay
-                      ? "bg-[#6CA824] text-white"
-                      : "text-[#5C554B]"
-                  }`}
-                >
-                  시작
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAutoPlay(false);
-                    setPhase("peak");
-                  }}
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
-                    phase === "peak" && !autoPlay
-                      ? "bg-[#6CA824] text-white"
-                      : "text-[#5C554B]"
-                  }`}
-                >
-                  정점
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAutoPlay((v) => !v)}
-                  className={`rounded-full px-2 py-1 text-[10px] font-bold transition ${
+            <div className="relative aspect-[4/3] w-full bg-[#EFE7DA] overflow-hidden">
+              {!videoError ? (
+                <>
+                  <video
+                    ref={videoRef}
+                    key={exercise.id}
+                    src={videoSrc}
+                    poster={posterSrc}
                     autoPlay
-                      ? "bg-[#2C2A27] text-white"
-                      : "bg-[#EFEAE0] text-[#5C554B]"
-                  }`}
-                >
-                  {autoPlay ? "자동 재생 중" : "자동"}
-                </button>
-              </div>
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    onClick={togglePlay}
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
+                    onTimeUpdate={(e) => {
+                      const vid = e.currentTarget;
+                      if (vid.duration > 0) {
+                        setProgressPct(
+                          Math.min(100, (vid.currentTime / vid.duration) * 100)
+                        );
+                      }
+                    }}
+                    onError={() => setVideoError(true)}
+                    className="h-full w-full object-cover cursor-pointer"
+                  />
+
+                  {/* Subtle Top Badge */}
+                  <div className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#231F1B]/75 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm shadow-sm">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        isPlaying ? "bg-[#8BC83F] animate-pulse" : "bg-white/60"
+                      }`}
+                    />
+                    <span>
+                      {playbackRate === 0.5 ? "슬로우 자세 보기 (0.5×)" : "실전 동작 가이드"}
+                    </span>
+                  </div>
+
+                  {/* Playback Controls Pill */}
+                  <div className="absolute bottom-3 right-2.5 flex items-center gap-1 rounded-full bg-[#231F1B]/75 p-1 text-white backdrop-blur-sm shadow-md">
+                    <button
+                      type="button"
+                      onClick={togglePlay}
+                      aria-label={isPlaying ? "일시정지" : "재생"}
+                      className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold transition hover:bg-white/25 active:scale-95"
+                    >
+                      {isPlaying ? (
+                        <>
+                          <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 fill-current" aria-hidden="true">
+                            <rect x="2" y="1.5" width="3" height="9" rx="0.8" />
+                            <rect x="7" y="1.5" width="3" height="9" rx="0.8" />
+                          </svg>
+                          <span>정지</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 fill-current" aria-hidden="true">
+                            <path d="M2.5 1.8L10 6L2.5 10.2V1.8Z" />
+                          </svg>
+                          <span>재생</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPlaybackRate((prev) => (prev === 1 ? 0.5 : 1))
+                      }
+                      aria-label="재생 속도 전환"
+                      className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold transition active:scale-95 ${
+                        playbackRate === 0.5
+                          ? "bg-[#6CA824] text-white"
+                          : "bg-white/15 text-white hover:bg-white/25"
+                      }`}
+                    >
+                      {playbackRate === 0.5 ? "0.5× 느리게" : "1× 속도"}
+                    </button>
+                  </div>
+
+                  {/* Bottom Loop Progress Hairline */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-black/15">
+                    <div
+                      className="h-full bg-[#6CA824] transition-[width] duration-100"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+                </>
+              ) : (
+                <ExercisePoseSvg
+                  pattern={exercise.motionPattern}
+                  phase="peak"
+                  hasDumbbell={exercise.equipment === "dumbbell"}
+                  className="h-full w-full"
+                />
+              )}
             </div>
             <div className="p-3.5">
               <p className="text-xs leading-relaxed text-[#4A453E]">
