@@ -65,8 +65,8 @@ export default function ExerciseGuideModal({
 
   if (!exercise) return null;
 
-  const videoSrc = `/v2/videos/${exercise.id}.mp4?v=5`;
-  const posterSrc = `/v2/posters/${exercise.id}.jpg?v=5`;
+  const videoSrc = `/v2/videos/${exercise.id}.mp4?v=6`;
+  const posterSrc = `/v2/posters/${exercise.id}.jpg?v=6`;
 
   const togglePlay = () => {
     const vid = videoRef.current;
