@@ -486,10 +486,10 @@ export default function TrainGuideTab({
                   onClick={() => onOpenExerciseGuide(ex)}
                   className="flex w-full items-center gap-3 rounded-[22px] border border-[#ECE5D8] bg-white p-3 text-left shadow-[0_4px_16px_rgba(44,42,39,0.03)] transition hover:border-[#C8E0A7] active:scale-[0.99]"
                 >
-                  <div className="relative h-[64px] w-[84px] shrink-0 overflow-hidden rounded-2xl border border-[#ECE5D8] bg-[#F0F1F4]">
+                  <div className="relative h-[64px] w-[84px] shrink-0 overflow-hidden rounded-2xl border border-[#ECE5D8] bg-[#E8E2D7]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`/v2/posters/${ex.id}.jpg?v=8`}
+                      src={`/v2/posters/${ex.id}.jpg?v=9`}
                       alt={`${ex.nameKo} 동작 미리보기`}
                       loading="lazy"
                       className="h-full w-full object-cover"
