@@ -472,7 +472,7 @@ export default function TrainGuideTab({
           </div>
 
           <p className="px-1 text-[11px] font-semibold text-[#8C8479]">
-            {filteredExercises.length}개 실사 비디오 가이드 · 탭하여 동작 영상과 자세 팁 보기
+            {filteredExercises.length}개 3D 해부학 동작 가이드 · 탭하여 동작 영상과 자세 팁 보기
           </p>
 
           {/* Exercise Cards */}
@@ -486,10 +486,10 @@ export default function TrainGuideTab({
                   onClick={() => onOpenExerciseGuide(ex)}
                   className="flex w-full items-center gap-3 rounded-[22px] border border-[#ECE5D8] bg-white p-3 text-left shadow-[0_4px_16px_rgba(44,42,39,0.03)] transition hover:border-[#C8E0A7] active:scale-[0.99]"
                 >
-                  <div className="relative h-[64px] w-[84px] shrink-0 overflow-hidden rounded-2xl border border-[#ECE5D8] bg-[#EFE7DA]">
+                  <div className="relative h-[64px] w-[84px] shrink-0 overflow-hidden rounded-2xl border border-[#ECE5D8] bg-[#F0F1F4]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`/v2/posters/${ex.id}.jpg?v=7`}
+                      src={`/v2/posters/${ex.id}.jpg?v=8`}
                       alt={`${ex.nameKo} 동작 미리보기`}
                       loading="lazy"
                       className="h-full w-full object-cover"
@@ -553,6 +553,10 @@ export default function TrainGuideTab({
               </div>
             )}
           </div>
+
+          <p className="px-1 pt-1 text-center text-[10px] leading-relaxed text-[#A39C92]">
+            동작 애니메이션: Robin Jüngerich (CC BY 4.0) · Écorché / BodyParts3D / Z-Anatomy (CC BY-SA 4.0)
+          </p>
         </section>
       )}
     </div>

@@ -799,11 +799,11 @@ export default function LiveSessionSheet({
                         type="button"
                         onClick={() => onOpenExerciseGuide(def)}
                         aria-label={`${def.nameKo} 동작 영상 가이드 보기`}
-                        className="relative h-11 w-14 shrink-0 overflow-hidden rounded-xl border border-[#E6DFD2] bg-[#EFE7DA] transition active:scale-95"
+                        className="relative h-11 w-14 shrink-0 overflow-hidden rounded-xl border border-[#E6DFD2] bg-[#F0F1F4] transition active:scale-95"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={`/v2/posters/${def.id}.jpg?v=7`}
+                          src={`/v2/posters/${def.id}.jpg?v=8`}
                           alt=""
                           className="h-full w-full object-cover"
                         />

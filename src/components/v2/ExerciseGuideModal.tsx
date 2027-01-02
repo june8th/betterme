@@ -65,8 +65,8 @@ export default function ExerciseGuideModal({
 
   if (!exercise) return null;
 
-  const videoSrc = `/v2/videos/${exercise.id}.mp4?v=7`;
-  const posterSrc = `/v2/posters/${exercise.id}.jpg?v=7`;
+  const videoSrc = `/v2/videos/${exercise.id}.mp4?v=8`;
+  const posterSrc = `/v2/posters/${exercise.id}.jpg?v=8`;
 
   const togglePlay = () => {
     const vid = videoRef.current;
@@ -144,7 +144,7 @@ export default function ExerciseGuideModal({
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {/* Real-Person Looping Video Guide */}
           <div className="overflow-hidden rounded-[22px] border border-[#E6DFD2] bg-white shadow-sm">
-            <div className="relative aspect-[4/3] w-full bg-[#EFE7DA] overflow-hidden">
+            <div className="relative aspect-[4/3] w-full bg-[#F0F1F4] overflow-hidden">
               {!videoError ? (
                 <>
                   <video
